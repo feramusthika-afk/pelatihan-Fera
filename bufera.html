@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Urutkan Kata Bahasa Inggris</title>
+  <style>
+    body {
+      background-color: #006400; /* Hijau tua */
+      font-family: Arial, sans-serif;
+      color: #000;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: #90EE90; /* Hijau muda */
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    .words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .word {
+      background-color: #ffffff;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drop-zone {
+      background-color: #ffffff; /* Putih */
+      min-height: 80px;
+      padding: 10px;
+      border: 2px dashed #ccc;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #check {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    #reset {
+      background-color: #f44336;
+      color: white;
+    }
+
+    #feedback {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Susunlah kalimat berikut:</h2>
+    <div id="word-bank" class="words">
+      <!-- Kata-kata akan diacak dan dimasukkan lewat JavaScript -->
+    </div>
+
+    <div id="drop-zone" class="drop-zone" ondragover="event.preventDefault()" ondrop="drop(event)">
+      <!-- Tempat drag kata -->
+      (Seret kata ke sini)
+    </div>
+
+    <div class="button-group">
+      <button id="check" onclick="checkAnswer()">Hasil</button>
+      <button id="reset" onclick="resetGame()">Reset</button>
+    </div>
+
+    <div id="feedback"></div>
+  </div>
+
+  <script>
+    const correctOrder = ["I", "am", "going", "to", "the", "market"];
+    let currentWords = [];
+
+    function shuffle(array) {
+      let newArray = array.slice();
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    function renderWords() {
+      const wordBank = document.getElementById("word-bank");
+      wordBank.innerHTML = "";
+      currentWords.forEach(word => {
+        const wordDiv = document.createElement("div");
+        wordDiv.className = "word";
+        wordDiv.draggable = true;
+        wordDiv.textContent = word;
+        wordDiv.id = "word-" + word;
+        wordDiv.ondragstart = drag;
+        wordBank.appendChild(wordDiv);
+      });
+
+      document.getElementById("drop-zone").innerHTML = "(Seret kata ke sini)";
+      document.getElementById("feedback").textContent = "";
+    }
+
+    function drag(event) {
+      event.dataTransfer.setData("text", event.target.id);
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      const data = event.dataTransfer.getData("text");
+      const wordElement = document.getElementById(data);
+      if (wordElement) {
+        event.target.appendChild(wordElement);
+        wordElement.style.margin = "5px";
+      }
+    }
+
+    function checkAnswer() {
+      const dropZone = document.getElementById("drop-zone");
+      const words = Array.from(dropZone.children)
+        .filter(el => el.classList.contains("word"))
+        .map(el => el.textContent);
+
+      const feedback = document.getElementById("feedback");
+      if (words.join("-").toLowerCase() === correctOrder.join("-").toLowerCase()) {
+        feedback.textContent = "Hebat, jawaban Anda benar!";
+        feedback.style.color = "green";
+      } else {
+        feedback.textContent = "Maaf, jawaban Anda salah, ulangi lagi.";
+        feedback.style.color = "red";
+      }
+    }
+
+    function resetGame() {
+      currentWords = shuffle(correctOrder);
+      renderWords();
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = () => {
+      resetGame();
+    };
+  </script>
+
+</body>
+</html>
